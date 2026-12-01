@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ghc: ['9.6.6', '9.8.4', '9.10.1']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: ${{ matrix.ghc }}
+          cabal-version: '3.12.1.0'
+      - name: Update Hackage index
+        run: cabal update
+      - name: Cabal check
+        run: cabal check
+      - name: Build and test
+        run: |
+          cabal build --enable-tests
+          cabal test --test-show-details=direct
+      - name: Build Haddock documentation
+        run: cabal haddock --haddock-for-hackage
+      - name: Verify sdist tarball
+        run: cabal sdist

@@ -1,0 +1,96 @@
+cabal-version:      3.0
+name:               nodecode
+version:            0.1.0.0
+synopsis:           Haskell client for the Nodecode inference API (Cyber v1, Decide v1, Image v1)
+description:
+  Typed, lightweight Haskell client for the
+  <https://nodecode.ai/ Nodecode> inference API, operated by Foresight Labs
+  (based in the EU) with an architectural
+  <https://nodecode.ai/zero-data-retention Zero Data Retention> design.
+  .
+  Supports:
+  .
+  * Chat completions and incremental Server-Sent Events (SSE) streaming for
+    <https://nodecode.ai/cyber Cyber v1> (@nodecode-cyber-v1@, 1M-token context,
+    reasoning traces, tool calling, cached input token usage) and
+    <https://nodecode.ai/docs/models Decide v1> (@nodecode-decide-v1@).
+  * Unauthenticated model catalog queries with live
+    <https://nodecode.ai/docs/pricing pricing> and long-context metadata.
+  * Account usage and prepaid balance inspection (@GET \/v1\/usage@).
+  * Image generation (@POST \/v1\/images\/generations@) with base64 decoding.
+  * Typed HTTP error decoding including @402 insufficient_balance@ refill
+    metadata and @429@ rate-limit predicates.
+  .
+  See the <https://nodecode.ai/docs/cyber Cyber v1 API quickstart> for wire
+  details and reasoning token budgeting guidance.
+
+homepage:           https://nodecode.ai/
+bug-reports:        https://github.com/nodecode-ai/nodecode-haskell/issues
+license:            MIT
+license-file:       LICENSE
+author:             Foresight Labs <hi@nodecode.ai>
+maintainer:         Foresight Labs <hi@nodecode.ai>
+copyright:          Copyright (c) 2026 Foresight Labs
+category:           Web, Network, AI
+build-type:         Simple
+extra-doc-files:
+  README.md
+  CHANGELOG.md
+extra-source-files:
+  examples/Models.hs
+tested-with:
+  GHC == 9.6.6 || == 9.8.4 || == 9.10.1
+
+source-repository head
+  type:     git
+  location: https://github.com/nodecode-ai/nodecode-haskell.git
+
+common shared-options
+  default-language: Haskell2010
+  default-extensions:
+    OverloadedStrings
+    StrictData
+  ghc-options:
+    -Wall
+    -Wcompat
+    -Widentities
+    -Wincomplete-record-updates
+    -Wincomplete-uni-patterns
+    -Wmissing-export-lists
+    -Wpartial-fields
+    -Wredundant-constraints
+
+library
+  import:           shared-options
+  hs-source-dirs:   src
+  exposed-modules:
+    Nodecode
+    Nodecode.API
+    Nodecode.Client
+    Nodecode.Error
+    Nodecode.SSE
+    Nodecode.Types
+  build-depends:
+    , aeson             >= 2.0  && < 2.3
+    , base              >= 4.16 && < 5
+    , base64-bytestring >= 1.2  && < 1.3
+    , bytestring        >= 0.11 && < 0.13
+    , http-client       >= 0.7  && < 0.8
+    , http-client-tls   >= 0.3  && < 0.4
+    , http-types        >= 0.12 && < 0.13
+    , text              >= 1.2  && < 2.2
+
+test-suite nodecode-test
+  import:           shared-options
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   test
+  main-is:          Spec.hs
+  build-depends:
+    , aeson             >= 2.0  && < 2.3
+    , base              >= 4.16 && < 5
+    , base64-bytestring >= 1.2  && < 1.3
+    , bytestring        >= 0.11 && < 0.13
+    , http-client       >= 0.7  && < 0.8
+    , network           >= 3.1  && < 3.3
+    , nodecode
+    , text              >= 1.2  && < 2.2

@@ -1,0 +1,40 @@
+name: Publish to Hackage
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish permanently to Hackage (false uploads a package candidate)'
+        required: true
+        default: 'false'
+        type: boolean
+
+jobs:
+  hackage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: '9.8.4'
+          cabal-version: '3.12.1.0'
+      - name: Update Hackage index
+        run: cabal update
+      - name: Verify package, tests, sdist, and docs
+        run: |
+          cabal check
+          cabal test --test-show-details=direct
+          cabal sdist --output-directory=dist-release
+          cabal haddock --haddock-for-hackage --builddir=dist-docs
+      - name: Upload to Hackage
+        env:
+          HACKAGE_TOKEN: ${{ secrets.HACKAGE_TOKEN }}
+        run: |
+          PUBLISH_FLAG=""
+          if [ "${{ github.event_name }}" = "release" ] || [ "${{ inputs.publish }}" = "true" ]; then
+            PUBLISH_FLAG="--publish"
+          fi
+          cabal upload $PUBLISH_FLAG --token "$HACKAGE_TOKEN" dist-release/nodecode-*.tar.gz
+          cabal upload -d $PUBLISH_FLAG --token "$HACKAGE_TOKEN" dist-docs/nodecode-*-docs.tar.gz
